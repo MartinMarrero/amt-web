@@ -34,3 +34,50 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Supabase Setup
+
+1. Install dependencies (already done in this repo):
+
+```bash
+npm install @supabase/supabase-js @supabase/ssr
+```
+
+2. Create your local environment file from the template and fill in your project values:
+
+```bash
+cp .env.example .env.local
+```
+
+Required variables:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+```
+
+3. Use the provided helpers:
+
+- Browser/client components: `lib/supabase/client.ts`
+- Server components/actions/route handlers: `lib/supabase/server.ts`
+- Auth cookie refresh middleware: `middleware.ts` and `lib/supabase/middleware.ts`
+
+### Example: Server Component Query
+
+```tsx
+import { createClient } from "@/lib/supabase/server";
+
+export default async function Page() {
+	const supabase = await createClient();
+	const { data, error } = await supabase
+		.from("your_table")
+		.select("*")
+		.limit(10);
+
+	if (error) {
+		return <pre>{error.message}</pre>;
+	}
+
+	return <pre>{JSON.stringify(data, null, 2)}</pre>;
+}
+```
